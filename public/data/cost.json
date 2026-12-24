@@ -1,0 +1,61 @@
+{
+ "myr": 4.18,
+ "megabytes": 1,
+ "requests": 30,
+ "cpuSeconds": 0.35,
+ "memoryGB": 2,
+ "looks": 60,
+ "blobReads": 6,
+ "passRate": 0.8,
+ "usd": {
+  "plan": 20,
+  "transferGB": 0.16,
+  "requestsM": 2.6,
+  "cpuHour": 0.16,
+  "memoryHour": 0.0133,
+  "invocationsM": 0.6,
+  "blobPutM": 5,
+  "blobReadM": 0.4,
+  "apiInM": 0.1,
+  "apiOutM": 0.5
+ },
+ "api": {
+  "inputTokens": 520,
+  "outputTokens": 20
+ },
+ "sources": [
+  {
+   "text": "Hosting: list prices for Singapore, September 2026, and the paid plan at $20 a month with $20 of use included. The free plan is for non-commercial use only, so we do not count on it.",
+   "name": "Vercel, Singapore prices",
+   "url": "https://vercel.com/docs/pricing/regional-pricing/sin1"
+  },
+  {
+   "text": "Share who give: 1.6% of visitors to charity websites gave in the 2026 study. Those are established charities, mostly not in Malaysia, so take it as a hope.",
+   "name": "M+R Benchmarks 2026",
+   "url": "https://mrbenchmarks.com/website-performance"
+  },
+  {
+   "text": "QR payment fee: we set aside 1%. A large Malaysian e-wallet charges merchants 0.5% from January 2027.",
+   "name": "Lowyat.net",
+   "url": "https://www.lowyat.net/2026/411374/tng-ewallet-mdr-qr-payments-jan-2027/"
+  },
+  {
+   "text": "Payment gateways can charge more: HitPay 1.2%, Billplz 1.5%, and toyyibPay lists 1% or RM1. If RM1 applied, the animal would still get RM16, the site would keep RM3.00 instead of RM3.80, and it would need 28 gifts a month instead of 22.",
+   "name": "toyyibPay prices",
+   "url": "https://www.toyyibpay.com/pricing-plans/"
+  },
+  {
+   "text": "Vision model: Claude Haiku 5.5 at $0.10 in and $0.50 out per million tokens, 520 tokens in and 20 out for each drawing. We did not test how well it would do the job.",
+   "name": "Price list",
+   "url": "https://platform.claude.com/docs/en/about-claude/pricing"
+  },
+  {
+   "text": "Exchange rate: RM4.18 to the dollar, December 2026.",
+   "name": "currency.wiki",
+   "url": "https://currency.wiki/id/usd-myr"
+  },
+  {
+   "text": "Our own measurements: page weight, requests, and processor time for one check, doubled to be safe."
+  }
+ ]
+}

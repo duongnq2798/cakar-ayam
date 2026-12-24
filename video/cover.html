@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Cover</title>
+<!-- SPDX-License-Identifier: Apache-2.0. The cover picture, made from the site's own parts. -->
+<style>
+@font-face { font-family: 'Cikgu Text'; src: url(/fonts/cikgu-text-700.woff2); font-weight: 700; } * { margin: 0; box-sizing: border-box; }
+body { width: 1600px; height: 800px; overflow: hidden; position: relative; color: #1c2c9c; font: 700 104px/112px 'Cikgu Text'; letter-spacing: -.024em; background: linear-gradient(90deg, transparent 80px, #cfe0f4 80px 83px, transparent 83px), linear-gradient(#cfe0f4 2px, transparent 2px) 0 20px / 100% 56px #fff; }
+h1 { font: inherit; position: absolute; left: 124px; top: 56px; } #name { position: absolute; left: 1080px; top: 72px; line-height: 0; } .box { position: absolute; top: 344px; width: 400px; height: 400px; border: 5px solid #1c2c9c; background: #fff; overflow: hidden; } .box img, .box svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } #p { left: 124px; } #d { left: 572px; overflow: visible; } #e { left: 1020px; overflow: visible; }
+.pen { fill: none; stroke: #1c2c9c; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; } .teacher { fill: none; stroke: #d3203a; stroke-linecap: round; stroke-linejoin: round; } .hand { overflow: visible; }
+body.og { width: 1200px; height: 630px; zoom: 1; } body.og #name { left: 852px; top: 48px; } body.og h1 { left: 104px; top: 34px; font-size: 80px; line-height: 88px; } body.og .box { width: 312px; height: 312px; top: 262px; } body.og #p { left: 104px; } body.og #d { left: 448px; } body.og #e { left: 792px; }
+</style></head><body><h1>Terrible drawings.<br>Real vet bills.</h1><div id="name"></div><div class="box" id="p"><img src="/img/kopi.jpg" alt=""></div><div class="box" id="d"></div><div class="box" id="e"></div>
+<script type="module">
+import { doodle, tick, circle, learn, write } from '/js/marks.js'; import { json } from '/js/ui.js'; if (location.hash === '#og') document.body.className = 'og'; learn(await json('/data/hand.json')); const D = await json('/data/doodles.json'), w = D.other.find(o => o.kind === 'cat with a word' && o.where[0] === 10) || D.other.find(o => o.kind === 'cat with a word');
+document.querySelector('#d').append(doodle(D.cat[0]), tick(0)); document.querySelector('#e').append(doodle(w.strokes), circle(w.strokes, w.strokes.slice(w.where[0], w.where[0] + w.where[1]), 0)); document.querySelector('#name').append(write('Cakar Ayam', { who: 'pupil', size: location.hash ? 58 : 84, width: 6, colour: '#1c2c9c' })); window.ready = true;
+</script></body></html>

@@ -1,0 +1,16 @@
+Cakar Ayam: terrible drawings, real vet bills
+
+A pet owner gives RM20 towards a rescue animal's vet bill. In return, friends and strangers get 20 seconds each to draw the pet. A 600 KB model, trained from scratch and running on the phone, decides which drawings can go straight to the owner and which need a person first.
+
+Entry for the Kaggle hackathon "PetFinder.my - AI Fur Good". Payments, animals and bills in this demo are examples. No money moves.
+
+Demo: https://cakar-ayam.vercel.app
+Code: https://github.com/duongnq2798/cakar-ayam
+
+Credits
+Doodles: the Quick, Draw! Dataset by Google, CC BY 4.0, https://github.com/googlecreativelab/quickdraw-dataset (shown from the simplified files, redrawn as lines)
+Handwriting, also in the wordmark and the red notes: UJI Pen Characters, version 2, by Prat, Castro, Llorens, Marzal and Vilar, 2008, CC BY 4.0, https://archive.ics.uci.edu/dataset/177 (changed: scaled, points thinned, letters set into words)
+Photos: CC0, listed in NOTICE.md in the code
+Font: Andika by SIL, SIL Open Font License 1.1
+Voice: synthetic, made with Kokoro-82M (Apache 2.0)
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/

@@ -1,0 +1,1 @@
+{ "name": "cakar-ayam-video", "private": true, "type": "module", "license": "Apache-2.0", "dependencies": { "kokoro-js": "1.2.1", "playwright-core": "1.66.1" } }

@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: Apache-2.0
+// What it costs to run for a month, next to what it could raise. Prices and their sources are in data/cost.json.
+import { h, json, rm } from './ui.js'; import { PRICE, NEED } from './pets.js';
+const money = v => (v < 0 ? '−' : '') + (Math.abs(v) < 10 ? 'RM' + Math.abs(v).toFixed(2) : 'RM' + Math.round(Math.abs(v)).toLocaleString('en'));
+export function month(C, { users, draws, share }) {
+  const gifts = Math.round(users * share / 100), drawings = users * draws, U = C.usd, checks = drawings * C.cpuSeconds / 3600, looks = gifts * C.looks;
+  const parts = { traffic: users * (C.megabytes / 1000 * U.transferGB + C.requests / 1e6 * U.requestsM), check: checks * (U.cpuHour + C.memoryGB * U.memoryHour) + drawings / 1e6 * U.invocationsM, storage: (drawings + gifts) / 1e6 * U.blobPutM + looks * (U.invocationsM + U.blobPutM + C.blobReads * U.blobReadM) / 1e6 };
+  const usage = (parts.traffic + parts.check + parts.storage) * C.myr, plan = U.plan * C.myr;
+  return { gifts, drawings, needed: gifts * NEED / C.passRate, usage, plan, bill: Math.max(plan, usage), check: parts.check * C.myr, api: drawings * (C.api.inputTokens * U.apiInM + C.api.outputTokens * U.apiOutM) / 1e6 * C.myr, raised: gifts * PRICE.give, animal: gifts * PRICE.animal, platform: gifts * PRICE.platform, even: Math.ceil(Math.max(plan, usage) / PRICE.platform) };
+}
+export async function cost() {
+  const C = await json('/data/cost.json'), V = { users: 1000, draws: 3, share: 1.6 }, out = {}, put = k => out[k] = document.createTextNode(''), int = v => Math.round(v).toLocaleString('en');
+  const paint = () => { const m = month(C, V), left = m.platform - m.bill, T = { users: int(V.users), draws: String(V.draws), share: `${V.share}%`, gifts: int(m.gifts), raised: money(m.raised), animal: money(m.animal), platform: money(m.platform), bill: money(m.bill), usage: money(m.usage), left: money(left), even: int(m.even), needed: int(m.needed), drawings: int(m.drawings), api: money(m.api), check: money(m.check) }; for (const k in T) if (out[k]) out[k].data = T[k]; };
+  const slide = (k, t, min, max, step) => h('label', t, h('output', put(k)), h('input', { type: 'range', 'aria-label': t, min, max, step, value: String(V[k]), oninput: e => { V[k] = +e.target.value; paint(); } })), line = (k, t, bold) => h(bold ? 'tr.total' : 'tr', h('td', put(k)), h('th', { scope: 'row' }, t));
+  const page = [h('h1', { style: 'padding-top:32px' }, 'What a month costs.'), h('p', { style: 'margin-top:32px' }, 'Move the sliders. The share of visitors who give starts at the average for charity websites. Nobody has measured it for this idea.'),
+    h('div.calc', { style: 'padding-top:32px' }, h('div', slide('users', 'Visitors in a month', 100, 50000, 100), slide('draws', 'Drawings each', 1, 10, 1), slide('share', `Share who give ${rm(PRICE.give)}`, .1, 5, .1), h('p', { style: 'margin-top:32px' }, 'These gifts need about ', put('needed'), ' drawings. These visitors would make ', put('drawings'), '.')),
+      h('div', h('table.sum', h('tbody', line('gifts', 'gifts'), line('raised', 'given'), line('animal', 'to vet bills', true))), h('table.sum', { style: 'margin-top:32px' }, h('tbody', line('platform', 'set aside to run the site'), line('bill', 'hosting bill'), line('left', 'left over', true))), h('p.small', { style: 'margin-top:32px' }, 'The hosting plan has a fixed price that covers a lot of use. This month would use ', put('usage'), ' of it. The site pays for itself from ', put('even'), ' gifts a month.'))),
+    h('section', h('h2', 'Why not an online AI service?'), h('p', 'Not because of the price. Checking these drawings with the cheapest vision model we priced would cost about ', h('span.b', put('api')), ', and our own second check on the server costs about ', h('span.b', put('check')), '. Both are small.'), h('p', 'We trained our own because it can answer on the phone after every stroke, because no other company gets to see the drawings, and because its error rates stay true: nobody can swap the model behind the report card.')),
+    h('section', h('h2', 'Where the numbers come from'), h('ul.plain', C.sources.map(s => h('li', s.text, ' ', s.url ? h('a', { href: s.url }, s.name) : null))))];
+  paint(); return page;
+}

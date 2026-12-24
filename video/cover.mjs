@@ -1,0 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
+// node cover.mjs : the cover picture for the writeup (1600x800) and for shared links (1200x630)
+import fs from 'node:fs'; import { chromium } from 'playwright-core'; const b = await chromium.launch({ channel: 'msedge', headless: true });
+for (const [hash, width, height, file] of [['', 1600, 800, 'out/cover.png'], ['#og', 1200, 630, '../public/img/cover.png']]) { const p = await b.newPage({ viewport: { width, height } }); await p.route('**/cover.html', r => r.fulfill({ contentType: 'text/html', body: fs.readFileSync('cover.html', 'utf8') })); await p.goto((process.env.SITE || 'http://localhost:5180') + '/cover.html' + hash); await p.waitForFunction(() => window.ready); await p.waitForTimeout(1500); await p.screenshot({ path: file }); await p.close(); } await b.close();

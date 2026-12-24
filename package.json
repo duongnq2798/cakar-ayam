@@ -1,0 +1,24 @@
+{
+  "name": "cakar-ayam",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node serve.js",
+    "test": "node test/all.mjs",
+    "test:many": "node test/many.mjs",
+    "build:engine": "asc engine/engine.ts -o public/model/engine.wasm --runtime stub --noAssert -O3 --enable simd",
+    "build:model": "node engine/convert.mjs engine/gate.onnx public/model/gate.bin --half"
+  },
+  "dependencies": {
+    "@vercel/blob": "3.0.1"
+  },
+  "devDependencies": {
+    "assemblyscript": "0.28.21",
+    "onnxruntime-web": "1.31.1"
+  }
+}
