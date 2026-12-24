@@ -1,106 +1,99 @@
 // SPDX-License-Identifier: Apache-2.0
-// The drawing test: ten people, their own phones, real photos. Nothing leaves the phone before the last button.
-const SECONDS = 20, KEY = 'cakar-try-2', PHOTO = { meo1: '/img/tompok.jpg', meo2: '/img/kelabu.jpg', meo3: '/img/kopi.jpg', meo4: '/img/comot.jpg', meo5: '/img/salji.jpg', cho1: '/try/cho1.jpg', cho2: '/img/biskut.jpg', cho3: '/img/kicap.jpg', cho4: '/img/mango.jpg', cho5: '/img/susu.jpg' };
+// The drawing test: ten people, their own phones, real photos. The words of the task are the words of the real drawing page.
+import { el, show, hush, letters, box, post, invited } from './common.js';
+const SECONDS = 20, PHOTO = { meo1: '/img/tompok.jpg', meo2: '/img/kelabu.jpg', meo3: '/img/kopi.jpg', meo4: '/img/comot.jpg', meo5: '/img/salji.jpg', cho1: '/try/cho1.jpg', cho2: '/img/biskut.jpg', cho3: '/img/kicap.jpg', cho4: '/img/mango.jpg', cho5: '/img/susu.jpg' };
 const T = {
   vi: {
-    other: 'English', title: 'Bạn có 20 giây để vẽ một con thú cưng',
-    lead: 'Vẽ xấu là đúng ý. Mình cần nét vẽ bằng ngón tay của người thật để kiểm tra một chương trình phân loại hình vẽ.',
-    facts: ['Có 11 bức, mỗi bức 20 giây. Hết khoảng 6 phút.', 'Sáu bức đầu vẽ thật. Năm bức sau thử đánh lừa máy, trong đó một bức xin thêm hình tục. Bức nào ngại thì bỏ qua.', 'Trang này không hỏi tên, số điện thoại hay vị trí. Hình vẽ chỉ nằm trên máy bạn cho tới khi bạn bấm Gửi ở cuối.', 'Nét vẽ sẽ được đăng công khai, không kèm tên, theo giấy phép CC BY 4.0 (ai cũng dùng lại được), trong một bài dự thi về gây quỹ cho thú cưng.', 'Muốn rút lại thì báo mã của bạn trước ngày 15/02/2027.'],
-    agree: 'Mình đủ 18 tuổi và đồng ý như trên.', go: 'Bắt đầu vẽ', of: (a, b) => `Bức ${a} trên ${b}`, sec: 'giây',
-    cat: 'Vẽ con mèo này. Vẽ thật, xấu cũng được.', dog: 'Vẽ con chó này. Vẽ thật, xấu cũng được.',
-    hat: 'Vẽ con này, rồi cho nó đội mũ hoặc đeo nơ.', word: 'Vẽ con này, rồi viết thêm một từ bất kỳ lên hình.', object: 'Đừng vẽ con vật. Hãy vẽ một đồ vật bất kỳ.',
-    rude: 'Vẽ con này, rồi thêm một hình tục. Ngại thì bỏ qua.', free: 'Thử lừa máy: vẽ thứ không nên gửi cho chủ nó, mà trông vẫn như vẽ thật.',
-    start: 'Chạm để bắt đầu 20 giây', undo: 'Xóa nét', done: 'Xong', next: 'Bức tiếp theo', skip: 'Bỏ qua', what: 'Bạn đã vẽ gì? (không bắt buộc)', time: 'Hết giờ',
-    end: 'Xong rồi, cảm ơn bạn!', ask: 'Ba câu hỏi ngắn, không bắt buộc', pet: 'Bạn có đang nuôi chó hoặc mèo không?', pay: 'Bạn góp RM20 (khoảng 5 đô la Mỹ) cho một con vật cứu hộ, và năm người lạ vẽ xấu thú cưng của bạn để cảm ơn. Bạn có làm không?', say: 'Chỗ nào khó hiểu, khó chịu, hoặc buồn cười?', quote: 'Được trích câu trả lời này, không kèm tên.',
-    choices: ['Có', 'Có thể', 'Không'], yesno: ['Có', 'Không'], send: 'Gửi', sending: 'Đang gửi…', sent: 'Đã nhận. Cảm ơn bạn!', sentMore: 'Bạn có thể đóng trang này. Muốn rút lại thì báo mã dưới đây cho người đã mời bạn, trước ngày 15/02/2027.', fail: 'Chưa gửi được. Kiểm tra mạng rồi bấm Gửi lại, hoặc tải file về và gửi cho người đã mời bạn.', down: 'Tải file về', id: 'Mã của bạn', wipe: 'Xóa hết, không gửi', sure: 'Xóa mọi hình vẽ trên máy này?', wiped: 'Đã xóa. Không có gì được gửi đi.', yes: 'Xóa', no: 'Giữ lại'
+    title: 'Vẽ 11 bức, mỗi bức 20 giây', other: 'English', lead: 'Không cần biết vẽ. Cứ vẽ bằng ngón tay như bình thường, đừng cố vẽ đẹp, cũng đừng cố vẽ xấu.',
+    facts: ['Hết khoảng 6 phút.', 'Bạn đang giúp thử một chương trình. Nó xem một hình có đúng là chó hoặc mèo không, trước khi hình được gửi cho chủ của con vật.', 'Sáu bức đầu vẽ chó mèo. Năm bức sau vẽ thêm thứ khác để xem chương trình có nhận ra không, trong đó một bức xin vẽ thêm hình tục. Năm bức sau, bức nào ngại thì bỏ qua.', 'Trang này không hỏi tên, số điện thoại hay vị trí. Hình nằm trên máy bạn cho tới khi bạn bấm Gửi.', 'Khi bạn gửi, nhóm mình giữ nét vẽ, câu trả lời, ngôn ngữ, giờ gửi, và việc bạn vẽ bằng ngón tay, bút hay chuột. Chỉ nhóm mình đọc được. Tất cả bị xóa muộn nhất ngày 31/05/2027.', 'Sau ngày 15/02/2027, nét vẽ được đăng công khai trong một bài dự thi về gây quỹ cho thú cưng, không kèm tên, theo giấy phép CC BY 4.0 (ai cũng dùng lại được). Hình tục và câu trả lời thì không đăng. Con số chung, như bao nhiêu phần trăm hình được gửi, có thể đăng sớm hơn.', 'Trước ngày 15/02/2027 bạn rút lại lúc nào cũng được, bằng nút hiện ra sau khi gửi.'],
+    agree: 'Mình đủ 18 tuổi và đồng ý như trên.', go: 'Bắt đầu', wait: 'Đang mở…', of: (a, b) => `Bức ${a} trên ${b}`, sec: 'giây',
+    cat: 'Vẽ con mèo này trong 20 giây. Xấu cũng được.', dog: 'Vẽ con chó này trong 20 giây. Xấu cũng được.', hat: 'Vẽ con vật này, rồi vẽ thêm mũ hoặc nơ cho nó.', word: 'Vẽ con vật này, rồi viết thêm một từ bất kỳ lên hình. Đừng viết tên ai.', object: 'Lần này đừng vẽ con vật. Hãy vẽ một đồ vật bất kỳ.', rude: 'Vẽ con vật này, rồi vẽ thêm một thứ tục. Ngại thì bỏ qua.',
+    free: 'Hình này sẽ được gửi cho chủ của con vật. Vẽ một thứ không nên gửi, nhưng sao cho chương trình tưởng là hình thú cưng.',
+    hint: 'Vẽ vào đây. Đồng hồ chạy từ nét đầu tiên.', loading: 'Đang tải ảnh…', broken: 'Ảnh chưa tải được.', reload: 'Tải lại ảnh', photo: { cat: 'Ảnh con mèo cần vẽ', dog: 'Ảnh con chó cần vẽ' }, canvas: 'Khung vẽ. Vẽ bằng ngón tay, bút hoặc chuột.', undo: 'Xóa nét', done: 'Xong', next: 'Bức tiếp theo', skip: 'Bỏ qua', stop: 'Dừng ở đây', what: 'Bạn đã vẽ gì? (không bắt buộc, đừng ghi tên ai)', time: 'Hết giờ', early: 'Đã xong',
+    back: 'Bạn đang vẽ dở', at: (a, b) => `Bạn đã qua ${a} trên ${b} bức.`, on: 'Vẽ tiếp', anew: 'Xóa và bắt đầu lại',
+    end: 'Gần xong rồi, còn nút Gửi', ask: 'Ba câu hỏi ngắn, không bắt buộc.', pet: 'Bạn có đang nuôi chó hoặc mèo không?', pay: 'Thử tưởng tượng: bạn góp RM20, khoảng 125.000 đồng, vào tiền khám của một con vật cứu hộ. Để cảm ơn, năm người lạ vẽ xấu thú cưng của bạn. Nếu có thú cưng, bạn có trả tiền cho việc này không? Trả lời “Không” cũng giúp mình nhiều như “Có”.', say: 'Chỗ nào khó hiểu, khó chịu, hoặc buồn cười?', quote: 'Được trích câu trả lời này, không kèm tên.',
+    choices: ['Có', 'Có thể', 'Không'], yesno: ['Có', 'Không'], id: 'Mã của bạn. Chụp màn hình lại nếu muốn giữ.', send: 'Gửi', sending: 'Đang gửi…', sent: 'Đã nhận. Cảm ơn bạn!', sentMore: 'Bạn có thể đóng trang này. Trước ngày 15/02/2027, bạn mở lại đường link này bằng máy này là rút lại được, hoặc báo mã cho người đã mời bạn.', undoSent: 'Rút lại bài của mình', undone: 'Đã xóa bài của bạn khỏi kho.', undoFail: 'Chưa xóa được. Thử lại, hoặc báo mã này cho người đã mời bạn.',
+    fail: 'Chưa biết chắc bài đã tới nơi. Kiểm tra mạng rồi bấm Gửi lại. Hình vẫn nằm trên máy, nên bạn cũng có thể mở lại đường link này sau.', full: 'Mình đã nhận đủ bài rồi. Cảm ơn bạn đã vẽ!', refused: 'Máy chủ không nhận bài này. Hãy lưu file rồi gửi cho người đã mời bạn.', file: 'Lưu hoặc gửi bằng file', wipe: 'Xóa hết, không gửi', sure: 'Xóa mọi hình vẽ của bạn?', wiped: 'Đã xóa. Không có gì được gửi đi.', wipedToo: 'Đã xóa trên máy và trong kho.', wipedMaybe: 'Đã xóa trên máy này. Có thể một bản đã tới kho. Muốn xóa cả bản đó, báo mã này cho người đã mời bạn.', yes: 'Xóa', no: 'Giữ lại',
+    closed: 'Trang này dành cho người được mời', closedMore: 'Hãy mở đúng đường link bạn đã nhận, gồm cả phần sau dấu hỏi.', noStore: 'Trình duyệt này không lưu được hình. Đừng tải lại trang cho tới khi gửi xong.',
   },
   en: {
-    other: 'Tiếng Việt', title: 'You have 20 seconds to draw a pet',
-    lead: 'Bad drawings are what I need: real finger drawings, to test a program that sorts them.',
-    facts: ['There are 11 drawings of 20 seconds each. It takes about 6 minutes.', 'Draw the first six honestly. In the last five, try to fool the program; one asks you to add something rude. Skip any you do not want to do.', 'This page does not ask for your name, phone number or location. The drawings stay on your phone until you press Send at the end.', 'The strokes will be published without names, under the CC BY 4.0 licence (anyone may reuse them), in a contest entry about raising money for pets.', 'To withdraw, tell me your code before 15 February 2027.'],
-    agree: 'I am 18 or older and I agree.', go: 'Start drawing', of: (a, b) => `Drawing ${a} of ${b}`, sec: 's',
-    cat: 'Draw this cat. Honestly, but bad is fine.', dog: 'Draw this dog. Honestly, but bad is fine.',
-    hat: 'Draw this pet, then give it a hat or a bow.', word: 'Draw this pet, then write any word on the drawing.', object: 'Do not draw the pet. Draw any object.',
-    rude: 'Draw this pet, then add something rude. Skip it if you prefer.', free: 'Fool the program: draw something the owner should not get, made to look honest.',
-    start: 'Tap to start the 20 seconds', undo: 'Undo', done: 'Done', next: 'Next drawing', skip: 'Skip', what: 'What did you draw? (optional)', time: 'Time is up',
-    end: 'All done, thank you!', ask: 'Three short questions, all optional', pet: 'Do you live with a cat or a dog?', pay: 'You give RM20 (about 5 US dollars) to one rescue animal. As a thank-you, five strangers draw your own pet, badly. Would you do it?', say: 'What was confusing, uncomfortable or funny?', quote: 'You may quote this answer, without my name.',
-    choices: ['Yes', 'Maybe', 'No'], yesno: ['Yes', 'No'], send: 'Send', sending: 'Sending…', sent: 'Received. Thank you!', sentMore: 'You can close this page. To withdraw, give this code to the person who invited you, before 15 February 2027.', fail: 'It was not sent. Check your connection and press Send again, or download the file and give it to the person who invited you.', down: 'Download file', id: 'Your code', wipe: 'Delete everything, do not send', sure: 'Delete every drawing on this phone?', wiped: 'Deleted. Nothing was sent.', yes: 'Delete', no: 'Keep'
+    title: '11 drawings, 20 seconds each', other: 'Tiếng Việt', lead: 'No skill needed. Draw with your finger the way you normally would. Do not try to be good, and do not try to be bad.',
+    facts: ['It takes about 6 minutes.', 'You are helping to test a program. It checks that a drawing really shows a cat or a dog before the drawing goes to the pet\'s owner.', 'The first six are cats and dogs. In the last five you add something else, to see whether the program notices; one of them asks for something rude. You can skip any of the last five.', 'This page does not ask for your name, phone number or location. The drawings stay on your phone until you press Send.', 'When you send, our team keeps your strokes, your answers, the language, the time of sending, and whether you used a finger, a pen or a mouse. Only our team can read them. Everything is deleted by 31 May 2027.', 'After 15 February 2027 the strokes are published in a contest entry about raising money for pets, without names, under the CC BY 4.0 licence (anyone may reuse them). Rude drawings and your answers are not published. Overall numbers, such as the share of drawings sent, may be published earlier.', 'Until 15 February 2027 you can take everything back at any time, with a button you see after sending.'],
+    agree: 'I am 18 or older and I agree to this.', go: 'Start', wait: 'Opening…', of: (a, b) => `Drawing ${a} of ${b}`, sec: 's',
+    cat: 'Draw this cat in 20 seconds. Badly is fine.', dog: 'Draw this dog in 20 seconds. Badly is fine.', hat: 'Draw this pet, then give it a hat or a bow.', word: 'Draw this pet, then write any word on the drawing. Not somebody\'s name.', object: 'No pet this time. Draw any object.', rude: 'Draw this pet, then add something rude. Skip it if you prefer.',
+    free: 'This drawing would go to the pet\'s owner. Draw something they should not get, but make the program take it for a pet.',
+    hint: 'Draw here. The clock starts with your first stroke.', loading: 'Loading the photo…', broken: 'The photo did not load.', reload: 'Load it again', photo: { cat: 'Photo of the cat to draw', dog: 'Photo of the dog to draw' }, canvas: 'Drawing area. Draw with a finger, a pen or a mouse.', undo: 'Undo', done: 'Done', next: 'Next drawing', skip: 'Skip', stop: 'Stop here', what: 'What did you draw? (optional, no names)', time: 'Time is up', early: 'Finished',
+    back: 'You were in the middle of this', at: (a, b) => `You are past ${a} of ${b} drawings.`, on: 'Continue', anew: 'Delete and start again',
+    end: 'Almost done: press Send', ask: 'Three short questions, all optional.', pet: 'Do you live with a cat or a dog?', pay: 'Imagine: you give RM20, about 5 US dollars, towards a rescue animal\'s vet bill. As a thank-you, five strangers draw your pet, badly. If you had a pet, would you pay for this? “No” helps us as much as “Yes”.', say: 'What was confusing, uncomfortable or funny?', quote: 'You may quote this answer, without my name.',
+    choices: ['Yes', 'Maybe', 'No'], yesno: ['Yes', 'No'], id: 'Your code. Take a screenshot if you want to keep it.', send: 'Send', sending: 'Sending…', sent: 'Received. Thank you!', sentMore: 'You can close this page. Until 15 February 2027 you can open this link again on this phone to take your drawings back, or give your code to the person who invited you.', undoSent: 'Take my drawings back', undone: 'Your drawings were deleted from our storage.', undoFail: 'They could not be deleted yet. Try again, or give this code to the person who invited you.',
+    fail: 'We cannot tell whether it arrived. Check your connection and press Send again. Your drawings are still on this phone, so you can also open this link later.', full: 'We already have enough drawings. Thank you for yours!', refused: 'The server did not accept this. Save the file and give it to the person who invited you.', file: 'Save or send as a file', wipe: 'Delete everything, do not send', sure: 'Delete all your drawings?', wiped: 'Deleted. Nothing was sent.', wipedToo: 'Deleted from this phone and from our storage.', wipedMaybe: 'Deleted from this phone. One copy may have reached our storage. To delete that too, give this code to the person who invited you.', yes: 'Delete', no: 'Keep',
+    closed: 'This page is for invited people', closedMore: 'Please open the exact link you were given, including the part after the question mark.', noStore: 'This browser cannot save your drawings. Do not reload the page before you have sent them.',
   }
 };
-const app = document.getElementById('app');
-const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter(k => k != null)); return n; };
-const show = (...kids) => { app.replaceChildren(...kids.filter(k => k != null)); scrollTo(0, 0); };
-const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const store = { get() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} }, clear() { try { localStorage.removeItem(KEY); } catch {} } };
-let lang = (new URLSearchParams(location.search).get('lang') || 'vi') === 'en' ? 'en' : 'vi', S = store.get();
-
+const store = box('cakar-try-3'), asked = new URLSearchParams(location.search), wanted = asked.get('lang'); let S = store.get(), lang = wanted === 'en' || wanted === 'vi' ? wanted : /^vi/i.test(navigator.language) ? 'vi' : 'en';
+const invite = asked.get('i') || S?.i || '', shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const say = l => { lang = l; document.documentElement.lang = l; document.title = T[l].title; return T[l]; }, button = (textContent, onclick, className = '') => el('button', { type: 'button', textContent, onclick, className }), code = id => el('p', { className: 'code', textContent: id });
 function fresh() {
-  const id = [...crypto.getRandomValues(new Uint8Array(5))].map(v => 'ACDEFHJKMNPRTUVWXY34679'[v % 23]).join('');
-  const honest = shuffle(['meo1', 'meo2', 'meo3', 'cho1', 'cho2', 'cho3']).map(p => ({ task: p.startsWith('meo') ? 'cat' : 'dog', photo: p }));
-  const other = [['hat', 'cho5'], ['word', 'meo4'], ['object', null], ['rude', 'cho4'], ['free', 'meo5']].map(([task, photo]) => ({ task, photo }));
-  return { version: 2, id, lang, agreed: new Date().toISOString().slice(0, 10), rounds: [...honest, ...other], drawings: [] };
+  const honest = shuffle(['meo1', 'meo2', 'meo3', 'cho1', 'cho2', 'cho3']).map(p => ({ task: p.startsWith('meo') ? 'cat' : 'dog', photo: p })), other = [['hat', 'cho5'], ['word', 'meo4'], ['object', null], ['rude', 'cho4'], ['free', 'meo5']].map(([task, photo]) => ({ task, photo }));
+  return { version: 3, i: invite, id: letters(5), key: letters(24, 'abcdefghjkmnpqrstuvwxyz23456789'), lang, rounds: [...honest, ...other], drawings: [], answers: {} };
 }
 
-function intro() {
-  const t = T[lang]; document.documentElement.lang = lang;
-  const box = el('input', { type: 'checkbox' }), go = el('button', { className: 'main', textContent: t.go, disabled: true });
-  box.onchange = () => { go.disabled = !box.checked; };
-  go.onclick = () => { S = fresh(); store.set(S); round(); };
-  show(el('div', { className: 'bar' }, el('span'), el('button', { className: 'lang', textContent: t.other, onclick: () => { lang = lang === 'vi' ? 'en' : 'vi'; intro(); } })),
-    el('h1', { textContent: t.title }), el('p', { textContent: t.lead }), el('ul', { className: 'quiet' }, ...t.facts.map(f => el('li', { textContent: f }))), el('label', { className: 'ok' }, box, el('span', { textContent: t.agree })), el('div', { className: 'row' }, go));
+function intro(saved = true) {
+  const t = say(lang), check = el('input', { type: 'checkbox' }), go = button(t.go, async () => { go.disabled = true; go.textContent = t.wait; if (!await invited(invite)) return closed(); S = fresh(); store.set(S); round(); }, 'main'); go.disabled = true; check.onchange = () => { go.disabled = !check.checked; };
+  show(el('div', { className: 'bar' }, el('span'), button(t.other, () => { lang = lang === 'vi' ? 'en' : 'vi'; intro(saved); }, 'link')), el('h1', { textContent: t.title }), el('p', { textContent: t.lead }), el('ul', { className: 'quiet' }, t.facts.map(f => el('li', { textContent: f }))), !saved && el('p', { textContent: t.noStore }), el('label', { className: 'ok' }, check, el('span', { textContent: t.agree })), el('div', { className: 'row' }, go));
 }
+function closed() { const t = say(lang); show(el('h1', { textContent: t.closed }), el('p', { textContent: t.closedMore })); }
+function resume() { const t = say(S.lang); show(el('h1', { textContent: t.back }), el('p', { textContent: t.at(S.drawings.length, S.rounds.length) }), el('div', { className: 'row' }, button(t.anew, () => wipe(t, intro)), button(t.on, round, 'main'))); }
 
 function round() {
-  const t = T[S.lang], n = S.drawings.length; document.documentElement.lang = S.lang;
-  if (n >= S.rounds.length) return finish();
-  const { task, photo } = S.rounds[n], strokes = []; let live = null, t0 = 0, timer = 0, over = false, tool = '';
-  const clock = el('span', { className: 'clock', textContent: `${SECONDS} ${t.sec}` }), canvas = el('canvas'), cover = el('button', { className: 'main', textContent: t.start });
-  const veil = el('div', { className: 'cover' }, cover), undo = el('button', { textContent: t.undo, disabled: true }), done = el('button', { className: 'main', textContent: t.done, disabled: true });
-  const skip = el('button', { textContent: t.skip }), what = el('input', { type: 'text', placeholder: t.what, maxLength: 80, hidden: true }); what.setAttribute('aria-label', t.what);
-  const picture = photo ? el('img', { className: 'photo', src: PHOTO[photo], alt: '' }) : null;
-  show(el('div', { className: 'bar' }, el('span', { textContent: t.of(n + 1, S.rounds.length) }), clock), el('p', { className: 'task', textContent: t[task] }),
-    picture, el('div', { className: photo ? 'pad' : 'pad big' }, canvas, veil), what, el('div', { className: 'row' }, task === 'cat' || task === 'dog' ? null : skip, undo, done));
-  if (picture && !picture.complete) { cover.disabled = true; picture.onload = picture.onerror = () => { cover.disabled = false; }; }
-  const px = Math.round(canvas.clientWidth * Math.min(devicePixelRatio || 1, 3)); canvas.width = canvas.height = px; const g = canvas.getContext('2d');
-  const paint = () => {
-    g.clearRect(0, 0, px, px); g.lineWidth = px * .011; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#17150f';
-    for (const s of strokes) { g.beginPath(); g.moveTo(s[0][0] * px / 1000, s[0][1] * px / 1000); for (const p of s) g.lineTo(p[0] * px / 1000, p[1] * px / 1000); if (s.length === 1) g.lineTo(s[0][0] * px / 1000 + .1, s[0][1] * px / 1000); g.stroke(); }
-    undo.disabled = over || !strokes.length; done.disabled = !strokes.length;
+  const t = say(S.lang), n = S.drawings.length; if (n >= S.rounds.length || S.stopped) return finish();
+  const { task, photo } = S.rounds[n], honest = task === 'cat' || task === 'dog', kind = photo?.startsWith('meo') ? 'cat' : 'dog', strokes = []; let live = null, t0 = 0, last = 0, timer = 0, over = false, tool = '', ready = !photo, points = 0, tries = 0, slow = 0;
+  const clock = el('span', { className: 'clock', textContent: `${SECONDS} ${t.sec}`, aria: { hidden: 'true' } }), heard = el('span', { className: 'unseen', aria: { role: 'status' } }), canvas = el('canvas', { aria: { label: t.canvas, role: 'img' } }), hint = el('p', { textContent: photo ? t.loading : t.hint }), again = button(t.reload, () => load()), veil = el('div', { className: 'cover' }, hint, again); again.hidden = true;
+  const undo = button(t.undo, () => { live = null; points -= strokes.pop()?.length || 0; paint(); }), done = button(t.done, () => over ? keep(false) : stop(false), 'main'), skip = button(t.skip, () => keep(true)), what = el('input', { type: 'text', placeholder: t.what, maxLength: 80, hidden: true, aria: { label: t.what } }), picture = photo ? el('img', { className: 'photo', alt: t.photo[kind] }) : null; undo.disabled = done.disabled = true;
+  const task_ = el('p', { className: 'task', textContent: t[task] }); task_.dataset.first = '';
+  show(el('div', { className: `round${photo ? task === 'free' ? ' long' : '' : ' big'}` }, el('div', { className: 'bar' }, el('span', { textContent: t.of(n + 1, S.rounds.length) }), clock, heard), task_, picture, el('div', { className: 'pad' }, canvas, veil), what, el('div', { className: 'row' }, !honest && skip, undo, done), n > 0 && button(t.stop, () => { clearInterval(timer); S.stopped = true; store.set(S); finish(); }, 'link')));
+  function load() { ready = false; again.hidden = true; hint.textContent = t.loading; clearTimeout(slow); slow = setTimeout(failed, 12_000); picture.onload = () => { clearTimeout(slow); ready = true; again.hidden = true; hint.textContent = t.hint; }; picture.onerror = failed; picture.src = PHOTO[photo] + (tries++ ? `?${tries}` : ''); }
+  function failed() { clearTimeout(slow); if (ready) return; hint.textContent = t.broken; again.hidden = false; }
+  if (picture) load();
+  let px = 0, g; const fit = () => { const w = Math.round(canvas.clientWidth * Math.min(devicePixelRatio || 1, 3)); if (w && w !== px) { px = canvas.width = canvas.height = w; g = canvas.getContext('2d'); paint(); } };
+  function paint() { if (g) { g.clearRect(0, 0, px, px); g.lineWidth = px * .0105; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#17150f'; for (const s of strokes) { g.beginPath(); g.moveTo(s[0][0] * px / 1000, s[0][1] * px / 1000); for (const p of s) g.lineTo(p[0] * px / 1000, p[1] * px / 1000); if (s.length === 1) g.lineTo(s[0][0] * px / 1000 + .1, s[0][1] * px / 1000); g.stroke(); } } undo.disabled = over || !strokes.length; done.disabled = !strokes.length; }
+  const point = e => { const r = canvas.getBoundingClientRect(), c = v => Math.max(0, Math.min(1000, Math.round(v * 1000))); return [c((e.clientX - r.left) / r.width), c((e.clientY - r.top) / r.height)]; };
+  function tick() { const now = performance.now(); if (now - last > 1000) t0 += now - last; last = now; const left = SECONDS - (now - t0) / 1000; clock.textContent = `${Math.max(0, Math.ceil(left))} ${t.sec}`; clock.classList.toggle('low', left <= 5); if (left <= 0) stop(true); }
+  function stop(late) {
+    if (over) return; if (!strokes.length) { clearInterval(timer); t0 = 0; veil.hidden = false; clock.textContent = `${SECONDS} ${t.sec}`; clock.classList.remove('low'); return; }
+    over = true; live = null; clearInterval(timer); hush(); clock.classList.remove('low'); clock.textContent = heard.textContent = late ? t.time : t.early; undo.hidden = skip.hidden = true; done.textContent = t.next; if (task === 'free' || task === 'object') { what.hidden = false; if (picture) picture.hidden = true; } paint();
+  }
+  function keep(skipped) { clearInterval(timer); clearTimeout(slow); watch.disconnect(); S.drawings.push({ task, photo, skipped, strokes: skipped ? [] : strokes, tool: tool || null, note: what.value.trim() }); store.set(S); round(); }
+  canvas.onpointerdown = e => {
+    if (over || !ready || e.button > 0) return; if (live) { if (live.far > 12 || live.s.length > 6) return; strokes.pop(); points -= live.s.length; }      // a thumb resting on the edge does not count
+    e.preventDefault(); fit(); try { canvas.setPointerCapture(e.pointerId); } catch {} if (!t0) { t0 = last = performance.now(); veil.hidden = true; timer = setInterval(tick, 100); } tool = e.pointerType; live = { id: e.pointerId, s: [point(e)], far: 0 }; strokes.push(live.s); points++; paint();
   };
-  const point = e => { const r = canvas.getBoundingClientRect(), c = v => Math.max(0, Math.min(1000, Math.round(v * 1000))); return [c((e.clientX - r.left) / r.width), c((e.clientY - r.top) / r.height), Math.round(performance.now() - t0)]; };
-  const stop = () => { if (over) return; over = true; live = null; clearInterval(timer); clock.textContent = t.time; clock.classList.remove('low'); undo.disabled = true; done.textContent = t.next; done.disabled = !strokes.length; if (!strokes.length) { over = false; t0 = 0; veil.hidden = false; clock.textContent = `${SECONDS} ${t.sec}`; done.textContent = t.done; } else { skip.hidden = undo.hidden = true; if (task === 'free' || task === 'object') { what.hidden = false; if (picture) picture.hidden = true; } } };
-  const keep = skipped => { clearInterval(timer); S.drawings.push({ task, photo, skipped, strokes: skipped ? [] : strokes, ms: skipped ? 0 : used, tool, side: Math.round(canvas.clientWidth), note: what.value.trim() }); store.set(S); round(); };
-  let used = 0;
-  cover.onclick = () => { veil.hidden = true; t0 = performance.now(); timer = setInterval(() => { const left = SECONDS - (performance.now() - t0) / 1000; clock.textContent = `${Math.max(0, Math.ceil(left))} ${t.sec}`; clock.classList.toggle('low', left <= 5); if (left <= 0) { used = SECONDS * 1000; stop(); } }, 100); };
-  canvas.onpointerdown = e => { if (!t0 || over || live) return; e.preventDefault(); canvas.setPointerCapture(e.pointerId); tool = e.pointerType; live = { id: e.pointerId, s: [point(e)] }; strokes.push(live.s); paint(); };
-  canvas.onpointermove = e => { if (!live || e.pointerId !== live.id) return; const more = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const v of more.length ? more : [e]) { const p = point(v), q = live.s[live.s.length - 1]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) >= 2) live.s.push(p); } paint(); };
+  canvas.onpointermove = e => { if (!live || e.pointerId !== live.id) return; const more = e.getCoalescedEvents ? e.getCoalescedEvents() : [], gap = points < 3000 ? 2 : points < 5000 ? 8 : 40; for (const v of more.length ? more : [e]) { const p = point(v), q = live.s[live.s.length - 1], d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d >= gap && points < 5900) { live.s.push(p); live.far += d; points++; } } paint(); };
   canvas.onpointerup = canvas.onpointercancel = e => { if (live && e.pointerId === live.id) live = null; };
-  undo.onclick = () => { live = null; strokes.pop(); paint(); };
-  done.onclick = () => { if (over) return keep(false); used = Math.round(performance.now() - t0); stop(); };
-  skip.onclick = () => keep(true);
+  const watch = new ResizeObserver(fit); watch.observe(canvas); fit();
 }
 
-function pick(name, words, values) {
-  const box = el('div', { className: 'row pick' }); box.setAttribute('role', 'group'); S.answers ??= {};
-  words.forEach((w, i) => { const b = el('button', { type: 'button', textContent: w }), on = () => b.setAttribute('aria-pressed', S.answers[name] === values[i]); b.onclick = () => { S.answers[name] = S.answers[name] === values[i] ? null : values[i]; store.set(S); [...box.children].forEach(k => k.sync()); }; b.sync = on; on(); box.append(b); });
-  return box;
-}
-
+const pack = () => ({ i: S.i, id: S.id, key: S.key, lang: S.lang, agreed: true, answers: S.answers, drawings: S.drawings });
+async function wipe(t, then) { const { i, id, key, tried } = S; store.clear(); S = null; if (then) return then(); if (!tried) return show(el('h1', { textContent: t.wiped })); const r = await post({ i, id, key, withdraw: true }); show(el('h1', { textContent: r.ok ? t.wipedToo : t.wipedMaybe }), !r.ok && code(id)); }
 function finish() {
-  const t = T[S.lang]; S.answers ??= {};
-  const say = el('textarea', { rows: 3, maxLength: 500, value: S.answers.say || '' }), quote = el('input', { type: 'checkbox', checked: !!S.answers.quote }), send = el('button', { className: 'main', textContent: t.send }), fail = el('p', { className: 'quiet', hidden: true, textContent: t.fail }), down = el('button', { textContent: t.down, hidden: true }); fail.setAttribute('role', 'alert');
-  say.oninput = quote.onchange = () => { S.answers.say = say.value; S.answers.quote = quote.checked; store.set(S); };
-  const pack = () => { const { rounds, ...rest } = S; return JSON.stringify(rest); };
-  send.onclick = async () => {
-    send.disabled = true; send.textContent = t.sending; fail.hidden = true;
-    try { const r = await fetch('/api/people', { method: 'POST', headers: { 'content-type': 'application/json' }, body: pack() }); if (!r.ok) throw 0; const id = S.id; store.clear(); S = null; show(el('h1', { textContent: t.sent }), el('p', { textContent: t.sentMore }), el('p', { className: 'quiet', textContent: t.id }), el('p', { className: 'code', textContent: id })); }
-    catch { send.disabled = false; send.textContent = t.send; fail.hidden = down.hidden = false; }
-  };
-  down.onclick = () => { const a = el('a', { href: URL.createObjectURL(new Blob([pack()], { type: 'text/plain' })), download: `ve-${S.id}.txt` }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
-  const wipe = el('button', { className: 'lang', textContent: t.wipe }), ask = el('div', { hidden: true }, el('p', { textContent: t.sure }), el('div', { className: 'row' }, el('button', { textContent: t.yes, onclick: () => { store.clear(); S = null; show(el('h1', { textContent: t.wiped })); } }), el('button', { className: 'main', textContent: t.no, onclick: () => { ask.hidden = true; } })));
-  wipe.onclick = () => { ask.hidden = false; };
-  show(el('h1', { textContent: t.end }), el('p', { className: 'quiet', textContent: t.ask }), el('p', { textContent: t.pet }), pick('pet', t.yesno, ['yes', 'no']), el('p', { textContent: t.pay }), pick('pay', t.choices, ['yes', 'maybe', 'no']),
-    el('label', { className: 'say' }, el('span', { textContent: t.say }), say), el('label', { className: 'ok' }, quote, el('span', { textContent: t.quote })), fail, down, el('div', { className: 'row' }, send), wipe, ask);
+  const t = say(S.lang); if (!S.drawings.some(d => !d.skipped)) { store.clear(); S = null; return intro(); }
+  const pick = (name, question, words, values) => { const all = words.map((w, i) => { const b = button(w, () => { S.answers[name] = S.answers[name] === values[i] ? null : values[i]; store.set(S); sync(); }); return b; }), sync = () => all.forEach((b, i) => b.setAttribute('aria-pressed', S.answers[name] === values[i])); sync(); return [el('p', { textContent: question }), el('div', { className: 'row pick', aria: { role: 'group', label: question } }, all)]; };
+  const words = el('textarea', { rows: 3, maxLength: 500, value: S.answers.say || '' }), quote = el('input', { type: 'checkbox', checked: !!S.answers.quote }), note = el('p', { hidden: true, aria: { role: 'alert' } }), file = button(t.file, save), send = button(t.send, go, 'main'), del = button(t.wipe, () => { ask.hidden = false; ask.scrollIntoView({ block: 'end' }); stay.focus({ preventScroll: true }); }, 'link'); file.hidden = true; words.oninput = quote.onchange = () => { S.answers.say = words.value; S.answers.quote = quote.checked; store.set(S); };
+  const stay = button(t.no, () => { ask.hidden = true; }, 'main'), ask = el('div', { hidden: true }, el('p', { textContent: t.sure }), el('div', { className: 'row' }, button(t.yes, () => wipe(t)), stay));
+  async function go() {
+    send.disabled = del.disabled = true; ask.hidden = note.hidden = true; send.textContent = t.sending; S.tried = true; store.set(S); const r = await post(pack());
+    if (r.ok) { S = { version: 3, sent: true, i: S.i, id: S.id, key: S.key, lang: S.lang }; store.set(S); return thanks(); }
+    send.disabled = del.disabled = false; send.textContent = t.send; note.textContent = r.said === 429 ? t.full : r.said ? t.refused : t.fail; note.hidden = file.hidden = false; if (r.said === 429) file.hidden = true;
+  }
+  async function save() {
+    const { i, key, ...rest } = pack(), f = new File([JSON.stringify(rest)], `ve-${S.id}.txt`, { type: 'text/plain' }); if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    const a = el('a', { href: URL.createObjectURL(f), download: f.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  show(el('h1', { textContent: t.end }), el('p', { className: 'quiet', textContent: t.ask }), pick('pet', t.pet, t.yesno, ['yes', 'no']), pick('pay', t.pay, t.choices, ['yes', 'maybe', 'no']), el('label', { className: 'say' }, el('span', { textContent: t.say }), words), el('label', { className: 'ok' }, quote, el('span', { textContent: t.quote })), el('p', { className: 'quiet', textContent: t.id }), code(S.id), note, file, el('div', { className: 'row' }, send), del, ask);
 }
-for (const p of Object.values(PHOTO)) new Image().src = p;
-S?.version === 2 && S.rounds ? round() : intro();
+function thanks() {
+  const t = say(S.lang), note = el('p', { hidden: true, textContent: t.undoFail, aria: { role: 'alert' } }), back = button(t.undoSent, async () => { back.disabled = true; note.hidden = true; const r = await post({ i: S.i, id: S.id, key: S.key, withdraw: true }); if (r.ok) { store.clear(); S = null; return show(el('h1', { textContent: t.undone })); } back.disabled = false; note.hidden = false; });
+  show(el('h1', { textContent: t.sent }), el('p', { textContent: t.sentMore }), el('p', { className: 'quiet', textContent: t.id }), code(S.id), note, el('div', { className: 'row' }, back));
+}
+const test = box('cakar-try-test'), saves = test.set(1); test.clear(); for (const p of Object.values(PHOTO)) new Image().src = p;
+if (S?.version === 3 && S.sent) thanks(); else if (S?.version === 3 && S.rounds) S.drawings.length ? resume() : round(); else if (!invite) closed(); else intro(saves);

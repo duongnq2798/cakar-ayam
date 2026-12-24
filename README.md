@@ -33,7 +33,7 @@ There is no build step. The site in `public/` is plain HTML, CSS and JavaScript 
 | `public/js/gate.js` | the decision: strokes in, "send" or "hold, because of these strokes" out |
 | `public/js/engine.js`, `public/model/engine.wasm` | our 3 KB runtime for this one network |
 | `public/model/gate.bin`, `layer.json` | the weights as 16-bit numbers; the two small formulas and cut-offs on top |
-| `api/`, `lib/` | five small functions: make an order, add a drawing, review, delete old ones, health |
+| `api/`, `lib/` | six small functions: make an order, add a drawing, review, delete old ones, health, and collect what invited people send from the test pages |
 | `engine/` | source of the runtime, the converter, and the network as the notebook exported it |
 | `test/` | see below |
 | `tools/` | bring a new notebook run into the site, and score what people send from the test pages |

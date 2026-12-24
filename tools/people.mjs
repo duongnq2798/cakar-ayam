@@ -3,7 +3,8 @@
 // node tools/people.mjs SITE KEYFILE   (KEYFILE holds the team's key)      or      node tools/people.mjs FOLDER   (a folder like people/ with draw/ and look/)
 import fs from 'node:fs'; import path from 'node:path'; import { check } from '../lib/gate.js';
 const [from, keyFile] = process.argv.slice(2); let people;
-if (/^https?:/.test(from)) { const r = await fetch(new URL('/api/people', from), { headers: { 'x-team-key': fs.readFileSync(keyFile, 'utf8').trim() } }); if (!r.ok) throw Error(`The site answered ${r.status}.`); people = (await r.json()).people; }
+const ask = async q => { const r = await fetch(new URL("/api/people" + q, from), { headers: { "x-team-key": fs.readFileSync(keyFile, "utf8").trim() } }); if (!r.ok) throw Error(`The site answered ${r.status}.`); return (await r.json()).people; };
+if (/^https?:/.test(from)) { people = []; for (const p of await ask("")) people.push(...await ask("?id=" + p.id)); people = [...new Map(people.map(p => [p.sort + p.id, p])).values()]; }
 else people = ['draw', 'look'].flatMap(s => fs.existsSync(path.join(from, s)) ? fs.readdirSync(path.join(from, s)).map(f => ({ sort: s, ...JSON.parse(fs.readFileSync(path.join(from, s, f), 'utf8')) })) : []);
 const rows = []; for (const s of people.filter(p => p.sort === 'draw')) for (const d of s.drawings) if (!d.skipped) { const j = await check(d.strokes); rows.push({ who: s.id, task: d.task, tool: d.tool, strokes: d.strokes.length, send: j.send, why: j.why, note: d.note }); }
 const share = r => r.length ? r.filter(x => x.send).length / r.length : NaN, pc = v => (100 * v).toFixed(0).padStart(3) + '%', honest = rows.filter(r => r.task === 'cat' || r.task === 'dog'), ids = [...new Set(honest.map(r => r.who))], line = (name, r) => r.length && console.log(name.padEnd(34), pc(share(r)), `of ${r.length}`);
