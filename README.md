@@ -36,7 +36,8 @@ There is no build step. The site in `public/` is plain HTML, CSS and JavaScript 
 | `api/`, `lib/` | five small functions: make an order, add a drawing, review, delete old ones, health |
 | `engine/` | source of the runtime, the converter, and the network as the notebook exported it |
 | `test/` | see below |
-| `tools/` | bring a new notebook run into the site |
+| `tools/` | bring a new notebook run into the site, and score what people send from the test pages |
+| `public/try/` | two test pages: ten people draw from photos, three readers say what they think |
 | `video/` | the script that filmed the video from the real site |
 
 ## What the tests check

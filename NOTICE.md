@@ -24,8 +24,9 @@ Our code and our model weights (`engine/gate.onnx`, `public/model/gate.bin`, `pu
 | salji.jpg | [Kitten looking away](https://www.rawpixel.com/image/3338484/free-photo-image-cat-angora-animal) | rawpixel, author not named |
 | kicap.jpg | [Black dog portrait](https://www.rawpixel.com/image/3283283/free-photo-image-dog-retriever-labrador-animal) | rawpixel, author not named |
 | mango.jpg | [Brown dog portrait](https://www.rawpixel.com/image/6018614/brown-dog-portrait-free-public-domain-cc0-photo) | rawpixel, author not named |
+| try/cho1.jpg | [Dog Sitting](https://stocksnap.io/photo/dog-sitting-G0FELKAALC) | Kristin Hardwick |
 
-The names, stories and bills beside these photos are invented for the demo.
+The names, stories and bills beside these photos are invented for the demo. The mock-up `public/try/look.png` uses kopi.jpg, tompok.jpg and five drawings from Quick, Draw! (Google, CC BY 4.0, resized).
 
 ## In the training and the test of the model
 
