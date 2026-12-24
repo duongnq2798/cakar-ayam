@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The drawing test: ten people, their own phones, real photos. The words of the task are the words of the real drawing page.
+// English, like the whole site. The first testers live in Vietnam, so their link (lang=vi) opens the same page in their own language.
 import { el, show, hush, letters, box, post, invited } from './common.js';
 const SECONDS = 20, PHOTO = { meo1: '/img/tompok.jpg', meo2: '/img/kelabu.jpg', meo3: '/img/kopi.jpg', meo4: '/img/comot.jpg', meo5: '/img/salji.jpg', cho1: '/try/cho1.jpg', cho2: '/img/biskut.jpg', cho3: '/img/kicap.jpg', cho4: '/img/mango.jpg', cho5: '/img/susu.jpg' };
 const T = {
@@ -30,7 +31,7 @@ const T = {
     closed: 'This page is for invited people', closedMore: 'Please open the exact link you were given, including the part after the question mark.', noStore: 'This browser cannot save your drawings. Do not reload the page before you have sent them.',
   }
 };
-const store = box('cakar-try-3'), asked = new URLSearchParams(location.search), wanted = asked.get('lang'); let S = store.get(), lang = wanted === 'en' || wanted === 'vi' ? wanted : /^vi/i.test(navigator.language) ? 'vi' : 'en';
+const store = box('cakar-try-3'), asked = new URLSearchParams(location.search), wanted = asked.get('lang'); let S = store.get(), lang = wanted === 'vi' ? 'vi' : 'en';
 const invite = asked.get('i') || S?.i || '', shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const say = l => { lang = l; document.documentElement.lang = l; document.title = T[l].title; return T[l]; }, button = (textContent, onclick, className = '') => el('button', { type: 'button', textContent, onclick, className }), code = id => el('p', { className: 'code', textContent: id });
 function fresh() {
