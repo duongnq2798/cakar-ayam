@@ -45,6 +45,7 @@ There is no build step. The site in `public/` is plain HTML, CSS and JavaScript 
 - The site and the notebook give the same answer on 160 drawings from the notebook's own test.
 - Every example pet on the site is sent, and every odd one is held.
 - The server judges again and ignores what the phone claims. Held drawings stay hidden without the order's key. Wrong, huge and hurried requests are refused. Old orders are deleted.
+- A storage call that hangs is asked again.
 
 ## Bring in a new model
 
