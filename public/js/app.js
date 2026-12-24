@@ -50,8 +50,9 @@ const sum = () => h('table.sum', h('tbody', [[rm(20) + '.00', 'you give'], ['−
 
 /* ---------- draw ---------- */
 const lost = (show, e, other) => { const gone = e.status === 404; return show(gone ? 'Not found' : 'No answer', h('h1', { style: 'padding-top:32px' }, gone ? 'That order is gone.' : 'The server did not answer.'), h('p', { style: 'margin-top:32px' }, gone ? e.message : 'The order is probably still there. Check your connection and try again.'), h('div.row', gone ? null : h('button.btn.go', { onclick: () => go() }, 'Try again'), other)); };
+const fetching = show => show('One moment', h('p.say-status', { role: 'status', style: 'padding-top:32px' }, 'Fetching the pet.'));
 async function draw(oid) {
-  const { gone, show } = here(); let order = null; if (oid) { try { order = await store.read(oid); } catch (e) { return lost(show, e, h('a.btn', { href: '#/draw' }, 'Draw another pet')); } }
+  const { gone, show } = here(); let order = null; if (oid) { fetching(show); try { order = await store.read(oid); } catch (e) { return lost(show, e, h('a.btn', { href: '#/draw' }, 'Draw another pet')); } }
   if (order && order.drawings.filter(d => d.state === 'sent').length >= MOST) return show(`${order.pet} has been drawn`, h('h1', { style: 'padding-top:32px' }, `${order.pet} has all ${MOST} drawings.`), h('p', { style: 'margin-top:32px' }, 'You are too late for this one. Another pet is waiting.'), h('div.row', h('a.btn.go', { href: '#/draw' }, 'Draw another pet')));
   await hand; if (gone()) return; cikgu.wake(); const seen = JSON.parse(sessionStorage.seen || '[]'), rest = PETS.filter(p => !seen.includes(p.id)), sitter = order ? { name: order.pet, kind: order.kind, photo: photo(order), line: `${animal(order.helps).name}'s vet bill gets ${rm(PRICE.animal)} once ${NEED} drawings are in.` } : (() => { const p = rest[0] || PETS[0]; sessionStorage.seen = JSON.stringify(rest.length ? [...seen, p.id] : [p.id]); return { ...p, photo: `/img/${p.id}.jpg` }; })();
   const says = h('p.says.red', { 'aria-live': 'polite' }), under = h('div'), P = pad({ hint: `Draw ${sitter.name} here. The clock starts when your pen touches the page.`, onstroke: s => { empty = !s.length; if (empty) says.textContent = ''; else cikgu.guess(s, w => { if (!finished && !empty) says.textContent = QUIET.has(w) ? 'Cikgu is squinting.' : `Cikgu sees ${an(w)}${w === 'cat' || w === 'dog' ? '!' : '.'}`; }); }, onend }); let finished = false, empty = true; leave.push(P.end);
@@ -97,7 +98,7 @@ async function order(query) {
 }
 
 async function wall(oid) {
-  const { gone, show } = here(); await hand; let o; try { o = await store.read(oid); } catch (e) { return lost(show, e, h('a.btn', { href: '#/order' }, 'Start a new one')); }
+  const { gone, show } = here(); await hand; let o = store.mine().find(k => k.id === oid && Date.now() - k.made < 30_000); if (!o) { fetching(show); try { o = await store.read(oid); } catch (e) { return lost(show, e, h('a.btn', { href: '#/order' }, 'Start a new one')); } }
   if (gone()) return; const a = animal(o.helps), link = `${location.origin}/#/draw/${o.id}`, status = h('p.say-status', { role: 'status' }), wallbox = h('div.wall'), head = h('h1', { style: 'padding-top:32px' }), trouble = h('p.red.b', { role: 'alert' }), more = h('div'), shown = new Map(); let stopped = false, painted = '', asked = 0, drawn = 0; leave.push(() => { stopped = true; });
   const good = () => o.drawings.filter(d => d.state === 'sent');
   function paint() {

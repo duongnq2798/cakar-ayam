@@ -6,7 +6,7 @@ const soon = ms => ({ signal: AbortSignal.timeout(ms) });
 let up; const server = () => up ??= fetch('/api/health', soon(6000)).then(r => r.ok && r.headers.get('content-type')?.includes('json') ? r.json() : null).then(r => r?.ok === true).catch(() => { up = undefined; return false; });     // a missed answer is asked for again next time
 async function call(path, body, key) {
   const r = await fetch(path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), ...soon(15000) } : { ...soon(12000), headers: key ? { 'x-order-key': key } : {} }).catch(() => { throw new Error('The server did not answer. Try again.'); }), j = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(j.error || 'The server did not answer. Try again.'), { status: r.status }); return j;
+  if (!r.ok) throw Object.assign(new Error(j.error || 'The server did not answer. Try again.'), { status: j.error ? r.status : 0 }); return j;
 }
 export const online = server;
 export const mine = () => Object.values(box()).filter(o => o.key).sort((a, b) => b.made - a.made);
@@ -16,7 +16,6 @@ export async function create(o) {                                 // { pet, kind
 }
 export async function read(oid) {
   const here = box()[oid]; if (here && !here.shared) return here;
-  if (!await server()) throw new Error('This order lives on another device, and the server is not reachable.');
   const r = await call(`/api/order?id=${encodeURIComponent(oid)}`, null, here?.key).catch(e => { if (e.status === 404 && here) { const all = box(); delete all[oid]; save(all); } throw e; }); return { ...here, ...r, shared: true };
 }
 /** Add a judged drawing. The server judges again; its answer counts. */
